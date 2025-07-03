@@ -1,15 +1,15 @@
 {
-	"name": "positron-extension-template",
-	"displayName": "Positron Extension Template",
-	"description": "Template for creating extensions that integrate with Positron IDE",
+	"name": "loose-rock",
+	"displayName": "Loose R utilities for VS Code & Positron IDE",
+	"description": "A collection of R utilities for VS Code and Positron IDE",
 	"version": "0.1.0",
-	"publisher": "your-publisher-name",
+	"publisher": "averissimo",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/YOUR_USERNAME/YOUR_EXTENSION_NAME"
+		"url": "https://github.com/averissimo/loose-rock-vscode.git"
 	},
 	"engines": {
-		"vscode": "^1.74.0",
+		"vscode": "^1.100.0",
 		"positron": "^2025.6.x"
 	},
 	"categories": [
@@ -20,10 +20,34 @@
 	"contributes": {
 		"commands": [
 			{
-				"command": "positronExtension.demo",
-				"title": "Positron Extension Demo"
+				"command": "loose-rock.openTerminal",
+				"title": "Open R terminal Here"
+			},
+			{
+				"command": "loose-rock.insertDevtoolsDocument",
+				"title": "run devtools::document"
+			},
+			{
+				"command": "loose-rock.insertLoadAll",
+				"title": "run pkgload::load_all"
+			},
+			{
+				"command": "loose-rock.insertTest",
+				"title": "run devtools::test"
+			},
+			{
+				"command": "loose-rock.insertTestActiveFile",
+				"title": "run devtools::test_active_file"
 			}
-		]
+		],
+		"menus": {
+			"explorer/context": [
+				{
+					"command": "loose-rock.openTerminal",
+					"group": "navigation"
+				}
+			]
+		}
 	},
 	"scripts": {
 		"vscode:prepublish": "npm run compile",
@@ -31,6 +55,7 @@
 		"lint": "eslint",
 		"watch": "tsc -watch -p ./",
 		"pretest": "npm run compile && npm run lint",
+		"package": "vsce package",
 		"test": "vscode-test"
 	},
 	"devDependencies": {
@@ -40,6 +65,7 @@
 		"@types/node": "^20",
 		"@types/sinon": "^17.0.4",
 		"@types/vscode": "^1.100.0",
+		"@vscode/vsce": "^3.6.0",
 		"@vscode/test-cli": "^0.0.11",
 		"@vscode/test-electron": "^2.5.2",
 		"eslint": "^9.13.0",

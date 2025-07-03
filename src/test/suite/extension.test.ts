@@ -8,7 +8,7 @@ suite('Extension Test Suite', () => {
 
 	suiteSetup(async () => {
 		// Activate extension before running tests
-		const ext = vscode.extensions.getExtension('your-publisher-name.positron-extension-template');
+		const ext = vscode.extensions.getExtension('averissimo.loose-rock');
 		if (ext && !ext.isActive) {
 			await ext.activate();
 		}
@@ -24,19 +24,19 @@ suite('Extension Test Suite', () => {
 	});
 
 	test('Extension should be present', () => {
-		assert.ok(vscode.extensions.getExtension('your-publisher-name.positron-extension-template'));
+		assert.ok(vscode.extensions.getExtension('averissimo.loose-rock'));
 	});
 
-	test('Should register positronExtension.demo command', async () => {
+	test('Should register loose-rock.demo command', async () => {
 		const commands = await vscode.commands.getCommands(true);
-		assert.ok(commands.includes('positronExtension.demo'), 'Command positronExtension.demo should be registered');
+		assert.ok(commands.includes('loose-rock.demo'), 'Command loose-rock.demo should be registered');
 	});
 
 	test('Demo command should show information message', async () => {
 		const showInfoStub = testUtils.stubShowInformationMessage();
 		showInfoStub.resolves();
 
-		await vscode.commands.executeCommand('positronExtension.demo');
+		await vscode.commands.executeCommand('loose-rock.demo');
 
 		assert.ok(showInfoStub.calledOnce);
 		assert.ok(showInfoStub.calledWith(sinon.match.string));
