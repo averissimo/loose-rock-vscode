@@ -64,6 +64,16 @@ export function activate(context: vscode.ExtensionContext) {
 
   });
 
+const lint_file = vscode.commands.registerCommand("loose-rock.insertLintFile", () => {
+    const relativePath = findEditorPath();
+    sendToTerminal("lintr::lint", relativePath ? relativePath : "");
+  });
+
+  const style_file = vscode.commands.registerCommand("loose-rock.insertStyleFile", () => {
+    const relativePath = findEditorPath();
+    sendToTerminal("styler::style_file", relativePath ? relativePath : "");
+  });
+
   const test = vscode.commands.registerCommand("loose-rock.insertTest", () => {
     const relativePath = findPackageRelativePath();
 
@@ -72,18 +82,8 @@ export function activate(context: vscode.ExtensionContext) {
   });
 
   const test_active = vscode.commands.registerCommand("loose-rock.insertTestActiveFile", () => {
-    const editor = vscode.window.activeTextEditor;
-    
-    if (!editor) {
-        vscode.window.showErrorMessage("No active file.");
-        return;
-    }
-
-    const filePath = editor.document.uri.fsPath;
-
-
-    sendToTerminal("devtools::test_active_file", filePath ? filePath : "");
-
+    const relativePath = findEditorPath();
+    sendToTerminal("devtools::test_active_file", relativePath ? relativePath : "");
   });
   
   async function packageUri(uri: any) {
@@ -112,6 +112,18 @@ export function activate(context: vscode.ExtensionContext) {
 
     return { folder: dirName, path: fsPath };
   }
+  
+    function findEditorPath() {
+    const editor = vscode.window.activeTextEditor;
+    
+    if (!editor) {
+        vscode.window.showErrorMessage("No active file.");
+        return;
+    }
+
+    return editor.document.uri.fsPath;
+  }
+
 
   function findPackageRelativePath() {
     const editor = vscode.window.activeTextEditor;
@@ -184,4 +196,6 @@ export function activate(context: vscode.ExtensionContext) {
   context.subscriptions.push(load_all);
   context.subscriptions.push(test);
   context.subscriptions.push(test_active);
+  context.subscriptions.push(lint_file);
+  context.subscriptions.push(style_file);
 }

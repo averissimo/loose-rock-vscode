@@ -38,6 +38,14 @@
 			{
 				"command": "loose-rock.insertTestActiveFile",
 				"title": "run devtools::test_active_file"
+			},
+			{
+				"command": "loose-rock.insertStyleFile",
+				"title": "run styler::style_file"
+			},
+			{
+				"command": "loose-rock.insertLintFile",
+				"title": "run lint::lint"
 			}
 		],
 		"menus": {
