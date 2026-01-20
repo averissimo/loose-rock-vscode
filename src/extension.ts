@@ -5,6 +5,7 @@ import * as path from "path";
 // Use helper function to safely get positron api if it exists
 import { tryAcquirePositronApi, inPositron } from "@posit-dev/positron";
 
+
 export function activate(context: vscode.ExtensionContext) {
   const openTerminal = vscode.commands.registerCommand("loose-rock.openTerminal", async(uri) => {
     const positron = tryAcquirePositronApi();
@@ -20,21 +21,21 @@ export function activate(context: vscode.ExtensionContext) {
           shellArgs: ["--no-save", "--no-restore"],
           cwd: relativePath.path
       });
-      
+
       terminal.show();
       vscode.window.showInformationMessage(`R opened at: ${relativePath.path}`);
       return;
     }
-    
+
     const runtimes = await positron.runtime.getRegisteredRuntimes();
-    
-    await positron.runtime.startLanguageRuntime(runtimes[0].runtimeId, `R ${relativePath.folder}`);
+    const ses = await positron.runtime.startLanguageRuntime(runtimes[0].runtimeId, `R ${relativePath.folder}`);
     // Execute code in the active runtime
-  
+
     const sessions = await positron.runtime.getActiveSessions();
     const aa = await positron.runtime.getForegroundSession();
     const session = sessions[sessions.length - 1];
     const ab = await positron.runtime.getForegroundSession()
+
     session.updateSessionName(`R ${relativePath.folder}`)
 
     session
@@ -56,7 +57,7 @@ export function activate(context: vscode.ExtensionContext) {
 
     sendToTerminal("devtools::document", relativePath ? relativePath : "");
   });
-  
+
   const load_all = vscode.commands.registerCommand("loose-rock.insertLoadAll", () => {
     const relativePath = findPackageRelativePath();
 
@@ -85,7 +86,7 @@ const lint_file = vscode.commands.registerCommand("loose-rock.insertLintFile", (
     const relativePath = findEditorPath();
     sendToTerminal("devtools::test_active_file", relativePath ? relativePath : "");
   });
-  
+
   async function packageUri(uri: any) {
     if (!uri) {
         const activeEditor = vscode.window.activeTextEditor;
@@ -100,22 +101,22 @@ const lint_file = vscode.commands.registerCommand("loose-rock.insertLintFile", (
             return {folder: "", path: ""};
         }
     }
-    
+
     // If URI is a file, get its directory
     let fsPath: string = uri.fsPath;
     const stats = await vscode.workspace.fs.stat(uri);
     if (stats.type === vscode.FileType.File) {
         fsPath = path.dirname(fsPath);
     }
-    
+
     const dirName = vscode.workspace.asRelativePath(fsPath);
 
     return { folder: dirName, path: fsPath };
   }
-  
+
     function findEditorPath() {
     const editor = vscode.window.activeTextEditor;
-    
+
     if (!editor) {
         vscode.window.showErrorMessage("No active file.");
         return;
@@ -127,19 +128,19 @@ const lint_file = vscode.commands.registerCommand("loose-rock.insertLintFile", (
 
   function findPackageRelativePath() {
     const editor = vscode.window.activeTextEditor;
-    
+
     if (!editor) {
         vscode.window.showErrorMessage("No active file.");
         return;
     }
 
     const filePath = editor.document.uri.fsPath;
-    
+
     const workscapeUri = vscode.workspace.getWorkspaceFolder(editor.document.uri);
     if (!workscapeUri) {
-        return filePath;
+        return "."; // return current directory if no workspace found
     }
-    
+
     const workspaceFolder = vscode.workspace.workspaceFolders?.[workscapeUri.index];
 
     const fileDir = path.dirname(filePath);
@@ -171,7 +172,7 @@ const lint_file = vscode.commands.registerCommand("loose-rock.insertLintFile", (
     }
     return packagePath;
   }
-  
+
   function sendToTerminal(functionName: string, packagePath: string) {
     const commandText = `${functionName}("${packagePath.replace(/\\/g, "/")}")`;
 
@@ -187,7 +188,7 @@ const lint_file = vscode.commands.registerCommand("loose-rock.insertLintFile", (
 
       vscode.window.showInformationMessage(`Sent: ${commandText}`);
     } else {
-      positron.runtime.executeCode("r", commandText, true)
+      positron.runtime.executeCode("r", commandText, true);
     }
   }
 
